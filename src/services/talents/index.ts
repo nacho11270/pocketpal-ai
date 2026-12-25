@@ -1,3 +1,4 @@
+import {OpenAppEngine} from "./OpenAppEngine";
 import {RenderHtmlEngine} from './RenderHtmlEngine';
 import {CalculateEngine} from './CalculateEngine';
 import {DatetimeEngine} from './DatetimeEngine';
@@ -59,6 +60,7 @@ export function registerDefaultTalents(): void {
   talentRegistry.register(new RenderHtmlEngine());
   talentRegistry.register(new CalculateEngine());
   talentRegistry.register(new DatetimeEngine());
+  talentRegistry.register(new OpenAppEngine());
   const searchAccess = createSearchAccess();
   talentRegistry.register(new WebSearchEngine(searchAccess));
   talentRegistry.register(new ReadUrlEngine(searchAccess));
