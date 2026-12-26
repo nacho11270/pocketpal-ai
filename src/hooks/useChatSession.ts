@@ -710,7 +710,7 @@ export const useChatSession = (
     opts: SendOptions = {},
   ): Promise<UndoneSend | undefined> => {
     const order = message.text.match(
-      /^\s*(?:abre|abrí|abri)(\s*:\s*|\s+)(.+?)[\s.!]*$/i,
+      /^\s*(?:abre|abrí|abri|abrir|abra)(\s*:\s*|\s+)(.+?)[\s.!]*$/i,
     );
     if (order && !message.imageUris?.length) {
       const withColon = order[1].includes(':');

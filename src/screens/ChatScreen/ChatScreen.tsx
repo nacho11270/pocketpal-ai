@@ -1,3 +1,4 @@
+import {Alert, NativeModules, Pressable, Text} from 'react-native';
 import React, {useMemo, useRef, ReactNode, useState} from 'react';
 import {StyleSheet, View} from 'react-native';
 
@@ -98,6 +99,17 @@ export const ChatScreen: React.FC = observer(() => {
     },
   });
   const {tapCloud, toggleMute, end, dismissSheet} = voiceMode;
+
+  const dictate = async () => {
+    try {
+      const text: string = await NativeModules.SpeechInput.listen('es-AR');
+      if (text) {
+        await handleSendPress({text, type: 'text'});
+      }
+    } catch (e) {
+      Alert.alert('Voz', String(e));
+    }
+  };
   React.useEffect(() => {
     if (isVideoPal) {
       end();
@@ -342,6 +354,13 @@ export const ChatScreen: React.FC = observer(() => {
               : l10n.chat.typeYourMessage,
           }}
         />
+        <Pressable
+          onPress={dictate}
+          style={styles.micButton}
+          accessibilityRole="button"
+          accessibilityLabel="Hablar">
+          <Text style={styles.micIcon}>🎤</Text>
+        </Pressable>
       </View>
       {voiceModeStore.isFullViewOpen && <VoiceModeView />}
       {teaserOpen && (
@@ -397,4 +416,17 @@ const styles = StyleSheet.create({
   chat: {
     flex: 1,
   },
+  micButton: {
+    position: 'absolute',
+    right: 16,
+    bottom: 220,
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: '#1d4ed8',
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 8,
+  },
+  micIcon: {fontSize: 36},
 });
