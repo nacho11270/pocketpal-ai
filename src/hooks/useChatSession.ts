@@ -1,3 +1,4 @@
+import {NativeModules} from 'react-native';
 import React, {useRef} from 'react';
 import {AccessibilityInfo} from 'react-native';
 
@@ -708,6 +709,37 @@ export const useChatSession = (
     message: MessageType.PartialText,
     opts: SendOptions = {},
   ): Promise<UndoneSend | undefined> => {
+    const order = message.text.match(
+      /^\s*(?:abre|abrí|abri)(\s*:\s*|\s+)(.+?)[\s.!]*$/i,
+    );
+    if (order && !message.imageUris?.length) {
+      const withColon = order[1].includes(':');
+      let result = 'none';
+      try {
+        result = await NativeModules.AppLauncher.open(order[2], !withColon);
+      } catch (e) {
+        result = 'error:' + String(e);
+      }
+      if (withColon || result !== 'none') {
+        await addMessage({
+          author: user,
+          createdAt: Date.now(),
+          id: '',
+          text: message.text,
+          type: 'text',
+        });
+        await addSystemMessage(
+          result.startsWith('ok:')
+            ? 'Abriendo ' + result.slice(3)
+            : result.startsWith('many:')
+            ? 'Hay varias: ' + result.slice(5) + '. Escribí el nombre completo.'
+            : result === 'none'
+            ? 'No encontré la app "' + order[2] + '".'
+            : 'No pude abrirla. ' + result,
+        );
+        return;
+      }
+    }
     const sentFrom = chatSessionStore.activeSessionId;
     const stopsAtSend = stopsBeforeLease.current;
     if (modelStore.isGenerationBusy) {
