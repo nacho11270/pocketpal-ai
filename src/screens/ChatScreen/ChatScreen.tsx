@@ -102,9 +102,11 @@ export const ChatScreen: React.FC = observer(() => {
 
   const dictate = async () => {
     try {
-      const text: string = await NativeModules.SpeechInput.listen('es-AR');
-      if (text) {
+      for (;;) {
+        const text: string = await NativeModules.SpeechInput.listen('es-AR');
+        if (!text || /^\s*(parar|detener|basta)[\s.!]*$/i.test(text)) break;
         await handleSendPress({text, type: 'text'});
+        if (/^\s*(abre|abrí|abri|abrir|abra)[\s:]/i.test(text)) break;
       }
     } catch (e) {
       Alert.alert('Voz', String(e));
